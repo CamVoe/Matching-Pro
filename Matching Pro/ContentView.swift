@@ -1,25 +1,31 @@
 import SwiftUI
 struct ContentView: View {
     var body: some View {
-        ZStack {
-            Color.pink
-                .ignoresSafeArea()
-            VStack {
-                Text("Matching pro")
-                    .bold()
-                    .font(.system(size: 50))
-                Text("By Gio and Cam")
-                    .padding(.bottom, 180)
-                Text("Play")
-                    .font(.system(size: 70))
-                    .bold()
-                    .padding(.bottom, 50)
-                    .onTapGesture {
+        NavigationStack {
+            ZStack {
+                Color.pink
+                    .ignoresSafeArea()
+                VStack {
+                    Text("Matching pro")
+                        .bold()
+                        .font(.system(size: 50))
+                    Text("By Gio and Cam")
+                        .padding(.bottom, 180)
+                    NavigationLink(destination: Game()) {
+                        Text("Play")
+                            .font(.system(size: 70))
+                            .bold()
+                            .padding(.bottom, 50)
+                            .foregroundColor(.primary)
                     }
-                Text("How to play")
-                    .font(.system(size: 50))
-                    .bold()
-                Spacer()
+                    NavigationLink(destination: HowToPlay()) {
+                        Text("How to play")
+                            .font(.system(size: 50))
+                            .bold()
+                            .foregroundColor(.primary)
+                    }
+                    Spacer()
+                }
             }
         }
     }
