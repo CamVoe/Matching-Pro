@@ -4,7 +4,9 @@ struct Game: View {
     @State private var player2Score = 0
     @State private var isPlayer1Turn = true
     @State private var randomCardNumbers = [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9]
-    @State private var isCardFaceUp = Array(repeating: false, count: 18)
+    @State private var firstCardIndex: Int? = nil
+    @State private var secondCardIndex: Int? = nil
+    @State private var isCardMatched = Array(repeating: false, count: 18)
     var body: some View {
         ZStack {
             Color.pink
@@ -19,27 +21,43 @@ struct Game: View {
                 .bold()
                 .padding(.top, 10)
                 .padding(.horizontal, 30)
+                if isPlayer1Turn {
+                    Text("Player 1's Turn")
+                        .bold()
+                }
+                else {
+                    Text("Player 2's Turn")
+                        .bold()
+                }
                 LazyVGrid(columns: Array(repeating: GridItem(.fixed(100), spacing: 12), count: 3), spacing: 12) {
                     ForEach(randomCardNumbers.indices, id: \.self) { index in
                         ZStack {
-                            if isCardFaceUp[index] {
+                            if isCardMatched[index] {
+                                Color.clear
+                            }
+                            else if index == firstCardIndex || index == secondCardIndex {
                                 Color.white
                                 Text("\(randomCardNumbers[index])")
                                     .font(.largeTitle)
                                     .bold()
                                     .foregroundColor(.pink)
-                                }
+                                    .rotation3DEffect(
+                                        .degrees(180),
+                                        axis: (x: 0, y: 1, z: 0)
+                                    )
+                            }
                             else {
                                 Color.green
-                                    .font(.largeTitle)
-                                    .bold()
-                                    .foregroundColor(.white)
                             }
                         }
                         .frame(width: 100, height: 120)
                         .cornerRadius(30)
+                        .rotation3DEffect(
+                            .degrees(cardRotation(index: index)),
+                            axis: (x: 0, y: 1, z: 0)
+                        )
                         .onTapGesture {
-                            isCardFaceUp[index].toggle()
+                            tapCard(index: index)
                         }
                     }
                 }
@@ -50,12 +68,59 @@ struct Game: View {
             randomizeCards()
         }
     }
+    func tapCard(index: Int) {
+        if secondCardIndex != nil || isCardMatched[index] || index == firstCardIndex {
+            return
+        }
+        withAnimation {
+            if firstCardIndex == nil {
+                firstCardIndex = index
+            }
+            else {
+                secondCardIndex = index
+            }
+        }
+        if secondCardIndex != nil {
+            Task {
+                try? await Task.sleep(for: .seconds(0.5))
+                withAnimation {
+                    if let first = firstCardIndex {
+                        if let second = secondCardIndex {
+                            if randomCardNumbers[first] == randomCardNumbers[second] {
+                                isCardMatched[first] = true
+                                isCardMatched[second] = true
+                                if isPlayer1Turn {
+                                    player1Score += 1
+                                }
+                                else {
+                                    player2Score += 1
+                                }
+                            }
+                        }
+                    }
+                    firstCardIndex = nil
+                    secondCardIndex = nil
+                    isPlayer1Turn.toggle()
+                }
+            }
+        }
+    }
     func randomizeCards() {
         randomCardNumbers.shuffle()
-        isCardFaceUp = Array(repeating: false, count: 18)
+        isCardMatched = Array(repeating: false, count: 18)
+        firstCardIndex = nil
+        secondCardIndex = nil
+        isPlayer1Turn = true
+    }
+    func cardRotation(index: Int) -> Double {
+        if index == firstCardIndex || index == secondCardIndex {
+            return 180
+        }
+        else {
+            return 0
+        }
     }
 }
-
 #Preview {
     Game()
 }
