@@ -7,6 +7,7 @@ struct Game: View {
     @State private var firstCardIndex: Int? = nil
     @State private var secondCardIndex: Int? = nil
     @State private var isCardMatched = Array(repeating: false, count: 18)
+    @State private var gameOver = false
     var body: some View {
         ZStack {
             Color.pink
@@ -21,7 +22,26 @@ struct Game: View {
                 .bold()
                 .padding(.top, 10)
                 .padding(.horizontal, 30)
-                if isPlayer1Turn {
+                if gameOver {
+                    Text("Game Over!")
+                        .font(.largeTitle)
+                        .bold()
+                        .padding(.top, 100)
+
+                    if player1Score > player2Score {
+                        Text("Player 1 Wins!")
+                            .font(.title)
+                            .bold()
+                            .padding()
+                    }
+                    else {
+                        Text("Player 2 Wins!")
+                            .font(.title)
+                            .bold()
+                            .padding()
+                    }
+                }
+                else if isPlayer1Turn {
                     Text("Player 1's Turn")
                         .bold()
                 }
@@ -69,7 +89,7 @@ struct Game: View {
         }
     }
     func tapCard(index: Int) {
-        if secondCardIndex != nil || isCardMatched[index] || index == firstCardIndex {
+        if gameOver || secondCardIndex != nil || isCardMatched[index] || index == firstCardIndex {
             return
         }
         withAnimation {
@@ -96,11 +116,16 @@ struct Game: View {
                                     player2Score += 1
                                 }
                             }
+                            else {
+                                isPlayer1Turn.toggle()
+                            }
                         }
                     }
                     firstCardIndex = nil
                     secondCardIndex = nil
-                    isPlayer1Turn.toggle()
+                    if player1Score + player2Score == 9 {
+                        gameOver = true
+                    }
                 }
             }
         }
