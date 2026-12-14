@@ -26,7 +26,7 @@ struct Game: View {
                     Text("Game Over!")
                         .font(.largeTitle)
                         .bold()
-                        .padding(.top, 100)
+                        .padding(.top, 150)
 
                     if player1Score > player2Score {
                         Text("Player 1 Wins!")
@@ -40,6 +40,15 @@ struct Game: View {
                             .bold()
                             .padding()
                     }
+                    Button("Play Again") {
+                        randomizeCards()
+                    }
+                    .font(.title)
+                    .bold()
+                    .foregroundColor(.white)
+                    .padding()
+                    .background(Color.green)
+                    .cornerRadius(15)
                 }
                 else if isPlayer1Turn {
                     Text("Player 1's Turn")
@@ -136,6 +145,9 @@ struct Game: View {
         firstCardIndex = nil
         secondCardIndex = nil
         isPlayer1Turn = true
+        player1Score = 0
+        player2Score = 0
+        gameOver = false
     }
     func cardRotation(index: Int) -> Double {
         if index == firstCardIndex || index == secondCardIndex {
