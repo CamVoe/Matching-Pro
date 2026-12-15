@@ -1,18 +1,44 @@
 import SwiftUI
+
 struct Game: View {
+
+    /****************************************
+     * Variables used for the matching game
+     ****************************************/
+
+    // Keeps track of each player's score
     @State private var player1Score = 0
     @State private var player2Score = 0
+
+    // Keeps track of whose turn it is
     @State private var isPlayer1Turn = true
+
+    // Creates 18 cards with 9 matching pairs
     @State private var randomCardNumbers = [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9]
+
+    // Keeps track of the two cards selected
     @State private var firstCardIndex: Int? = nil
     @State private var secondCardIndex: Int? = nil
+
+    // Keeps track of which cards have been matched
     @State private var isCardMatched = Array(repeating: false, count: 18)
+
+    // Checks if the game is over
     @State private var gameOver = false
+
     var body: some View {
         ZStack {
+
+            // Creates the pink background
             Color.pink
                 .ignoresSafeArea()
+
             VStack {
+
+                /****************************************
+                 * Displays both players' scores
+                 ****************************************/
+
                 HStack {
                     Text("Player 1: \(player1Score)")
                     Spacer()
@@ -22,24 +48,37 @@ struct Game: View {
                 .bold()
                 .padding(.top, 10)
                 .padding(.horizontal, 30)
+
+                /****************************************
+                 * Displays the winner when the game ends
+                 ****************************************/
+
                 if gameOver {
                     Text("Game Over!")
                         .font(.largeTitle)
                         .bold()
                         .padding(.top, 150)
 
+                    // Checks if Player 1 has the higher score
                     if player1Score > player2Score {
                         Text("Player 1 Wins!")
                             .font(.title)
                             .bold()
                             .padding()
                     }
+
+                    // Displays Player 2 as the winner
                     else {
                         Text("Player 2 Wins!")
                             .font(.title)
                             .bold()
                             .padding()
                     }
+
+                    /****************************************
+                     * Allows the players to restart the game
+                     ****************************************/
+
                     Button("Play Again") {
                         randomizeCards()
                     }
@@ -50,6 +89,11 @@ struct Game: View {
                     .background(Color.green)
                     .cornerRadius(15)
                 }
+
+                /****************************************
+                 * Displays whose turn it is
+                 ****************************************/
+
                 else if isPlayer1Turn {
                     Text("Player 1's Turn")
                         .bold()
@@ -58,33 +102,56 @@ struct Game: View {
                     Text("Player 2's Turn")
                         .bold()
                 }
+
+                /****************************************
+                 * Creates the grid of 18 cards
+                 ****************************************/
+
                 LazyVGrid(columns: Array(repeating: GridItem(.fixed(100), spacing: 12), count: 3), spacing: 12) {
+
+                    // Goes through every card in the array
                     ForEach(randomCardNumbers.indices, id: \.self) { index in
+
                         ZStack {
+
+                            // Makes the card disappear when matched
                             if isCardMatched[index] {
                                 Color.clear
                             }
+
+                            // Shows the number when a card is selected
                             else if index == firstCardIndex || index == secondCardIndex {
                                 Color.white
+
                                 Text("\(randomCardNumbers[index])")
                                     .font(.largeTitle)
                                     .bold()
                                     .foregroundColor(.pink)
+
+                                    // Keeps the number facing the correct way
                                     .rotation3DEffect(
                                         .degrees(180),
                                         axis: (x: 0, y: 1, z: 0)
                                     )
                             }
+
+                            // Shows the green side of an unselected card
                             else {
                                 Color.green
                             }
                         }
+
+                        // Sets the size and shape of each card
                         .frame(width: 100, height: 120)
                         .cornerRadius(30)
+
+                        // Creates the card flipping effect
                         .rotation3DEffect(
                             .degrees(cardRotation(index: index)),
                             axis: (x: 0, y: 1, z: 0)
                         )
+
+                        // Allows the player to select a card by tapping it
                         .onTapGesture {
                             tapCard(index: index)
                         }
