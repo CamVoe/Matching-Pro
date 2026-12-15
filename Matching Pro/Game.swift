@@ -91,6 +91,7 @@ struct Game: View {
                     }
                 }
                 .padding(.horizontal)
+                .padding(.bottom, 60)
             }
         }
         .onAppear {
@@ -159,5 +160,5 @@ struct Game: View {
     }
 }
 #Preview {
-    Game()
+    ContentView()
 }
