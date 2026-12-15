@@ -19,7 +19,8 @@ struct Game: View {
     // Keeps track of the two cards selected
     @State private var firstCardIndex: Int? = nil
     @State private var secondCardIndex: Int? = nil
-
+    // the Int? means that the variable does not always have to be assigned to anything
+    
     // Keeps track of which cards have been matched
     @State private var isCardMatched = Array(repeating: false, count: 18)
 
@@ -158,11 +159,11 @@ struct Game: View {
                     }
                 }
                 .padding(.horizontal)
-                .padding(.bottom, 60)
+                .padding(.bottom, 60) // adds padding to the sides and bottom only
             }
         }
         .onAppear {
-            randomizeCards()
+            randomizeCards() // when the cards appear it runs the randomizeCards function
         }
     }
     func tapCard(index: Int) {
@@ -170,7 +171,7 @@ struct Game: View {
             return
         }
         withAnimation {
-            if firstCardIndex == nil {
+            if firstCardIndex == nil { // checks if the first index card is flipped
                 firstCardIndex = index
             }
             else {
@@ -179,11 +180,11 @@ struct Game: View {
         }
         if secondCardIndex != nil {
             Task {
-                try? await Task.sleep(for: .seconds(0.5))
+                try? await Task.sleep(for: .seconds(0.5)) // keeps the cards flipped over so the number faces up for .5s. The code waits without freezing everything else
                 withAnimation {
                     if let first = firstCardIndex {
                         if let second = secondCardIndex {
-                            if randomCardNumbers[first] == randomCardNumbers[second] {
+                            if randomCardNumbers[first] == randomCardNumbers[second] { // checks if the two flipped cards match
                                 isCardMatched[first] = true
                                 isCardMatched[second] = true
                                 if isPlayer1Turn {
@@ -191,23 +192,23 @@ struct Game: View {
                                 }
                                 else {
                                     player2Score += 1
-                                }
+                                } // adds the +1 score depending on whos turn it is
                             }
                             else {
-                                isPlayer1Turn.toggle()
+                                isPlayer1Turn.toggle() // changes whos turn it is
                             }
                         }
                     }
                     firstCardIndex = nil
-                    secondCardIndex = nil
-                    if player1Score + player2Score == 9 {
+                    secondCardIndex = nil // resets the flipped card variabl
+                    if player1Score + player2Score == 9 { // checks if all the cards are flipped (18 cards = 9 pairs = 9 total points per game)
                         gameOver = true
                     }
                 }
             }
         }
     }
-    func randomizeCards() {
+    func randomizeCards() { // function randomizes the cards but it also doubles as a full reset function
         randomCardNumbers.shuffle()
         isCardMatched = Array(repeating: false, count: 18)
         firstCardIndex = nil
@@ -217,7 +218,7 @@ struct Game: View {
         player2Score = 0
         gameOver = false
     }
-    func cardRotation(index: Int) -> Double {
+    func cardRotation(index: Int) -> Double { // flips the card 180 degrees
         if index == firstCardIndex || index == secondCardIndex {
             return 180
         }
